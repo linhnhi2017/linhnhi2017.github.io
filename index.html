@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linh Nhi học tiếng Anh</title>
+<style>
+:root{color-scheme:light;--sky:#cfeeff;--ink:#17325c;--card:#fff;--sun:#ffc93c;--leaf:#2f9e6e;--berry:#e8557a}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--sky:#13233d;--ink:#eef5ff;--card:#213757}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sky);color:var(--ink);font-family:ui-rounded,"Nunito",system-ui,sans-serif;text-align:center}
+main{max-width:520px;margin:auto;padding:16px}
+h1{font-size:2rem;margin:8px 0 16px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:var(--card);border-radius:28px;box-shadow:0 6px 0 rgba(23,50,92,.2)}
+button:active{transform:translateY(4px);box-shadow:none}
+button:focus-visible{outline:4px solid var(--berry)}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:16px}
+nav button{padding:10px 16px;font-size:1.05rem;font-weight:700}
+nav button.on{background:var(--sun);color:#17325c}
+.grid[hidden]{display:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid button{padding:14px 6px;font-size:1.4rem;font-weight:800}
+.grid span{display:block;font-size:4rem}
+.grid small{display:block;font-size:.95rem;font-weight:500}
+#ask{font-size:1.5rem;font-weight:800;min-height:2.4em}
+#play{margin-top:20px;padding:16px 28px;font-size:1.3rem;font-weight:800;background:var(--leaf);color:#fff}
+#inp{font:inherit;font-size:1.6rem;text-align:center;width:100%;padding:12px;border-radius:20px;border:3px solid var(--sun);background:var(--card);color:var(--ink)}
+#check,#hear{padding:12px 20px;font-weight:800}
+#hint{font-size:1.3rem}
+#spell{padding:16px 20px;font-size:1.3rem;font-weight:800;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>🌈 Linh Nhi học tiếng Anh</h1>
+<nav id="nav"></nav>
+<p id="ask"></p>
+<div class="grid" id="grid"></div>
+<div id="write" hidden><p id="hint"></p><input id="inp" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Viết từ tiếng Anh"><p><button id="check">Kiểm tra</button> <button id="hear">🔊 Nghe</button></p></div>
+<button id="play"></button> <button id="spell">✏️ Tập viết</button>
+</main>
+<script>
+const data={
+"Trường học":[["📚","library","thư viện","I read books in the library."],["📏","ruler","thước kẻ","This ruler is long."],["🧑‍🏫","teacher","giáo viên","My teacher is kind."],["🎒","backpack","ba lô","My backpack is blue."],["🔬","science","khoa học","I like science."],["🧮","maths","môn toán","We have maths today."]],
+"Nghề nghiệp":[["🧑‍⚕️","doctor","bác sĩ","The doctor helps people."],["🧑‍🌾","farmer","nông dân","The farmer grows rice."],["🧑‍🍳","cook","đầu bếp","The cook makes soup."],["👮","police officer","cảnh sát","The police officer is brave."],["🧑‍✈️","pilot","phi công","The pilot flies a plane."],["👷","worker","công nhân","The worker builds houses."]],
+"Thời tiết":[["☀️","sunny","trời nắng","It is sunny today."],["🌧️","rainy","trời mưa","It is rainy in July."],["☁️","cloudy","nhiều mây","The sky is cloudy."],["💨","windy","có gió","It is windy outside."],["⛈️","stormy","có bão","It is a stormy night."],["❄️","snowy","có tuyết","It is snowy in winter."]],
+"Hằng ngày":[["⏰","get up","thức dậy","I get up at six o'clock."],["🪥","brush my teeth","đánh răng","I brush my teeth every day."],["🍳","have breakfast","ăn sáng","I have breakfast at home."],["🚌","go to school","đi học","I go to school by bus."],["📝","do homework","làm bài tập","I do homework in the evening."],["🛏️","go to bed","đi ngủ","I go to bed at nine o'clock."]]
+};
+const $=id=>document.getElementById(id);
+let topic="Trường học",mode="learn",game=false,answer,stars=0,busy=false;
+function say(t){
+  if(!("speechSynthesis" in window)){$("ask").textContent="Máy này chưa đọc được. Hãy mở bằng Chrome.";return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.75;u.pitch=1.15;
+  speechSynthesis.speak(u);
+}
+function question(){
+  const list=data[topic];let next;
+  do{next=list[Math.floor(Math.random()*list.length)]}while(next===answer);
+  answer=next;busy=false;
+  $("ask").textContent="Con tìm: "+answer[1]+"  ⭐ "+stars;
+  say("Where is "+answer[1]+"?");
+}
+function render(){
+  $("nav").innerHTML="";
+  Object.keys(data).forEach(k=>{
+    const b=document.createElement("button");b.textContent=k;b.className=k===topic?"on":"";
+    b.onclick=()=>{topic=k;answer=null;render()};$("nav").append(b);
+  });
+  $("grid").innerHTML="";
+  data[topic].forEach(w=>{
+    const b=document.createElement("button");
+    b.innerHTML="<span>"+w[0]+"</span>"+(game?"":w[1]+"<small>"+w[2]+"</small>");
+    b.setAttribute("aria-label",w[1]);
+    b.onclick=()=>{
+      if(!game){$("ask").textContent=w[3];return say(w[1]+". "+w[3])}
+      if(busy)return;
+      if(w===answer){busy=true;stars++;$("ask").textContent="🎉 Giỏi quá!  ⭐ "+stars;say("Great job!");setTimeout(()=>{if(game&&busy)question()},1600)}
+      else say("Try again");
+    };
+    $("grid").append(b);
+  });
+  $("play").textContent=game?"📖 Quay lại học":"🎮 Chơi tìm hình";
+  const w=mode==="write";$("write").hidden=!w;$("grid").hidden=w;
+  $("spell").textContent=w?"📖 Quay lại học":"✏️ Tập viết";
+  if(w){word=null;nextWord()}else if(game)question();else $("ask").textContent="Chạm vào hình để nghe từ và câu ví dụ.";
+}
+let word;
+function nextWord(){
+  const list=data[topic];let n;
+  do{n=list[Math.floor(Math.random()*list.length)]}while(n===word);
+  word=n;$("inp").value="";
+  $("hint").textContent=n[0]+" "+n[2]+" ("+n[1].replace(/[a-z]/gi,"_ ").trim()+")";
+  $("ask").textContent="Con viết từ tiếng Anh nhé  ⭐ "+stars;
+}
+let waiting=false;
+function check(){
+  if(waiting)return;
+  if($("inp").value.trim().toLowerCase().replace(/\s+/g," ")===word[1]){
+    waiting=true;stars++;$("ask").textContent="🎉 Đúng rồi!  ⭐ "+stars;say(word[1]);
+    setTimeout(()=>{waiting=false;if(!$("write").hidden)nextWord()},1600);
+  }else $("ask").textContent="Chưa đúng, con bấm Nghe rồi thử lại nhé.";
+}
+$("check").onclick=check;
+$("inp").onkeydown=e=>{if(e.key==="Enter")check()};
+$("hear").onclick=()=>say(word[1]);
+$("spell").onclick=()=>{mode=mode==="write"?"learn":"write";game=false;answer=null;render()};
+$("play").onclick=()=>{game=!game;mode="learn";answer=null;render()};
+render();
+</script>
+</body>
+</html>
