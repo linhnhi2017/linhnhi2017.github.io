@@ -92,6 +92,9 @@ h1{font-size:2.2rem}.sub{font-size:1.05rem}
 .opts button:not(.ok):not(.no):hover{background:color-mix(in srgb,var(--c) 22%,var(--card));transform:translateY(-2px)}
 .kh{display:block}
 }
+.fig{display:block;margin:10px auto;max-width:260px;width:100%;height:auto;color:var(--ink)}
+#q{flex-direction:column;gap:6px}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/26px 26px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/26px 26px,linear-gradient(color-mix(in srgb,var(--paper) 66%,transparent),color-mix(in srgb,var(--paper) 66%,transparent)),url(nen.jpg) 50% 28%/cover no-repeat,var(--paper)}
 </style>
 </head>
 <body>
@@ -104,7 +107,7 @@ h1{font-size:2.2rem}.sub{font-size:1.05rem}
 <section id="de">
   <div class="box" id="start">
     <h2>Đề kiểm tra cuối học kì 1</h2>
-    <ul><li>10 câu, mỗi câu 1 điểm, làm trong 40 phút</li><li>Phần I: 7 câu trắc nghiệm. Phần II: 3 câu điền đáp số</li><li>Mỗi lần bấm là một đề mới với số liệu khác</li></ul>
+    <ul><li>10 câu, mỗi câu 1 điểm, làm trong 40 phút</li><li>Phần I: 5 câu trắc nghiệm · Phần II: 2 câu điền đáp số · Phần III: 3 câu hình học có hình vẽ</li><li>Mỗi lần bấm là một đề mới với số liệu khác</li></ul>
     <button class="btn" id="go">Bắt đầu làm bài</button>
     <p id="best" style="text-align:center;margin:8px 0 0"></p>
   </div>
@@ -175,19 +178,43 @@ const F={
 "sách":()=>{const k=R(4,9),x=R(12,60);return{q:"Cô giáo chia đều "+k*x+" quyển sách vào "+k+" thùng. Hỏi mỗi thùng có bao nhiêu quyển sách?",n:x,u:" quyển",e:S("<b>Bài giải</b>","Mỗi thùng có số quyển sách là:",k*x+" : "+k+" = "+x+" (quyển)","<b>Đáp số:</b> "+x+" quyển")}},
 "cây":()=>{const m=R(20,60),a=m-R(1,8),b=m+R(1,8),c=3*m-a-b;return{q:"Ba lớp 4A, 4B, 4C trồng được lần lượt "+a+", "+b+" và "+c+" cây. Trung bình mỗi lớp trồng được bao nhiêu cây?",n:m,u:" cây",e:S("<b>Bài giải</b>","Tổng số cây ba lớp trồng được là:",a+" + "+b+" + "+c+" = "+3*m+" (cây)","Trung bình mỗi lớp trồng được là:",3*m+" : 3 = "+m+" (cây)","<b>Đáp số:</b> "+m+" cây")}}
 };
+const svg=(w,h,inner,label)=>"<svg class='fig' viewBox='0 0 "+w+" "+h+"' role='img' aria-label='"+label+"' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'>"+inner+"</svg>";
+const tx=(x,y,t,a="middle")=>"<text x='"+x+"' y='"+y+"' text-anchor='"+a+"' fill='currentColor' stroke='none' font-size='15' font-weight='700' font-family='Nunito,sans-serif'>"+t+"</text>";
+const H={
+"Góc trong hình":()=>{const t=[["nhọn",()=>R(25,80)],["vuông",()=>90],["tù",()=>R(100,160)],["bẹt",()=>180]][R(0,3)],g=t[1](),r=Math.PI*g/180,ox=110,oy=105,L=90;
+  const bx=ox+L*Math.cos(r),by=oy-L*Math.sin(r),ax=ox+24*Math.cos(r),ay=oy-24*Math.sin(r);
+  const mark=g===90?"<path d='M"+(ox+16)+" "+oy+" v-16 h-16' stroke-width='2'/>":"<path d='M"+(ox+24)+" "+oy+" A24 24 0 0 0 "+ax.toFixed(1)+" "+ay.toFixed(1)+"' stroke-width='2'/>";
+  const f=svg(240,130,"<path d='M"+ox+" "+oy+" L"+(ox+L)+" "+oy+" M"+ox+" "+oy+" L"+bx.toFixed(1)+" "+by.toFixed(1)+"'/>"+mark+tx(ox,oy+20,"O")+tx(ox+L+8,oy+5,"A","start")+tx((bx+12*Math.cos(r)).toFixed(1),(by-12*Math.sin(r)+5).toFixed(1),"B"),"Hình vẽ một góc");
+  return{q:"Góc đỉnh O, cạnh OA, OB trong hình là góc gì?"+f,a:"Góc "+t[0],d:["nhọn","vuông","tù","bẹt"].filter(x=>x!==t[0]).map(x=>"Góc "+x),e:S("Nhớ: góc nhọn bé hơn góc vuông, góc tù lớn hơn góc vuông nhưng bé hơn góc bẹt, góc bẹt có hai cạnh tạo thành một đường thẳng.","Quan sát hình, góc đỉnh O là góc "+t[0]+".","<b>Đáp số:</b> Góc "+t[0])}},
+"Hai đường thẳng":()=>{const k=R(0,2);let inner,a,e;
+  if(k===0){inner="<path d='M30 45H220M30 100H220'/>"+tx(16,50,"A")+tx(234,50,"B")+tx(16,105,"C")+tx(234,105,"D");a="song song với nhau";e="Hai đường thẳng AB và CD không bao giờ cắt nhau nên song song với nhau."}
+  else if(k===1){inner="<path d='M30 70H220M125 20V120'/><path d='M137 70 v-12 h-12' stroke-width='2'/>"+tx(16,75,"A")+tx(234,75,"B")+tx(125,14,"C")+tx(125,138,"D");a="vuông góc với nhau";e="Hai đường thẳng AB và CD cắt nhau và tạo thành bốn góc vuông nên vuông góc với nhau."}
+  else{inner="<path d='M30 70H220M70 120L170 20'/>"+tx(16,75,"A")+tx(234,75,"B")+tx(58,130,"C")+tx(178,16,"D");a="cắt nhau nhưng không vuông góc";e="Hai đường thẳng AB và CD có cắt nhau nhưng không tạo thành góc vuông."}
+  return{q:"Hai đường thẳng AB và CD trong hình là hai đường thẳng:"+svg(250,145,inner,"Hai đường thẳng"),a,d:["vuông góc với nhau","song song với nhau","cắt nhau nhưng không vuông góc"].filter(x=>x!==a),e:S("Nhớ: hai đường thẳng vuông góc cắt nhau tạo thành bốn góc vuông; hai đường thẳng song song không bao giờ cắt nhau.",e,"<b>Đáp số:</b> "+a)}},
+"Hình chữ nhật có hình":()=>{const d=R(8,25),r=R(3,d-1),ar=Math.random()<.5;
+  const f=svg(250,150,"<rect x='30' y='28' width='160' height='90'/>"+tx(110,20,d+" cm")+tx(198,78,r+" cm","start"),"Hình chữ nhật");
+  return ar?{q:"Tính diện tích hình chữ nhật trong hình vẽ:"+f,n:d*r,u:" cm²",e:S("Công thức: Diện tích = chiều dài × chiều rộng",d+" × "+r+" = "+d*r+" (cm²)","<b>Đáp số:</b> "+d*r+" cm²")}:{q:"Tính chu vi hình chữ nhật trong hình vẽ:"+f,n:(d+r)*2,u:" cm",e:S("Công thức: Chu vi = (chiều dài + chiều rộng) × 2","("+d+" + "+r+") × 2 = "+(d+r)+" × 2 = "+(d+r)*2+" (cm)","<b>Đáp số:</b> "+(d+r)*2+" cm")}},
+"Hình vuông có chu vi":()=>{const c=R(3,15),P=c*4;
+  const f=svg(250,150,"<rect x='80' y='15' width='90' height='90'/>"+tx(125,135,"Chu vi: "+P+" cm"),"Hình vuông");
+  return{q:"Hình vuông trong hình có chu vi "+P+" cm. Tính diện tích hình vuông đó."+f,n:c*c,u:" cm²",e:S("<b>Bài giải</b>","Cạnh hình vuông là: "+P+" : 4 = "+c+" (cm)","Diện tích hình vuông là: "+c+" × "+c+" = "+c*c+" (cm²)","<b>Đáp số:</b> "+c*c+" cm²")}},
+"Tìm chiều rộng":()=>{const d=R(10,30),r=R(3,d-2),P=(d+r)*2;
+  const f=svg(250,150,"<rect x='30' y='28' width='160' height='90'/>"+tx(110,20,d+" cm")+tx(198,78,"? cm","start"),"Hình chữ nhật");
+  return{q:"Hình chữ nhật có chu vi "+P+" cm, chiều dài "+d+" cm (như hình). Tính chiều rộng."+f,n:r,u:" cm",e:S("<b>Bài giải</b>","Nửa chu vi là: "+P+" : 2 = "+(d+r)+" (cm)","Chiều rộng là: "+(d+r)+" − "+d+" = "+r+" (cm)","<b>Đáp số:</b> "+r+" cm")}}
+};
+const P={...G,"Góc trong hình":H["Góc trong hình"],"Hai đường thẳng":H["Hai đường thẳng"]};
 const $=id=>document.getElementById(id);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let ex=null,tm=null;
+let ex=null,tm=null;const N1=5,N2=2,N3=3;
 const pick=(all,n,last)=>[...shuf(all.filter(k=>!last.includes(k))),...shuf(all.filter(k=>last.includes(k)))].slice(0,n);
 function showBest(){const b=ls.get("toan-best");$("best").textContent=b?"Điểm cao nhất của con: "+b+"/10 ⭐":""}
 function begin(){
   let L={g:[],f:[]};try{L=JSON.parse(ls.get("toan-last"))||L}catch(e){}
-  const gk=pick(Object.keys(G),7,L.g),fk=pick(Object.keys(F),3,L.f);
-  ls.set("toan-last",JSON.stringify({g:gk,f:fk}));
-  const g=gk.map(k=>{const p=G[k]();p.o=shuf([p.a,...p.d]);return p});
-  const f=fk.map(k=>F[k]());
-  ex={qs:[...g,...f],t:40*60};
-  $("paper").innerHTML=ex.qs.map((p,i)=>(i===0?"<p class='part'>Phần I. Trắc nghiệm</p>":i===7?"<p class='part'>Phần II. Điền đáp số</p>":"")+
+  const gk=pick(Object.keys(G),N1,L.g),fk=pick(Object.keys(F),N2,L.f),hk=pick(Object.keys(H),N3,L.h||[]);
+  ls.set("toan-last",JSON.stringify({g:gk,f:fk,h:hk}));
+  const mk=(o,k)=>{const p=o[k]();if(p.a!==undefined)p.o=shuf([p.a,...p.d]);return p};
+  const g=gk.map(k=>mk(G,k)),f=fk.map(k=>F[k]()),h=hk.map(k=>mk(H,k));
+  ex={qs:[...g,...f,...h],t:40*60};
+  $("paper").innerHTML=ex.qs.map((p,i)=>(i===0?"<p class='part'>Phần I. Trắc nghiệm</p>":i===N1?"<p class='part'>Phần II. Điền đáp số</p>":i===N1+N2?"<p class='part'>Phần III. Hình học</p>":"")+
     "<div class='qq'><b>Câu "+(i+1)+".</b> "+p.q+(p.o?"<div class='ops'>"+p.o.map((t,j)=>"<label class='op'><input type='radio' name='q"+i+"' value='"+j+"'>"+t+"</label>").join("")+"</div>":"<input class='fi' id='f"+i+"' inputmode='numeric' placeholder='Đáp số' aria-label='Đáp số câu "+(i+1)+"'>")+"</div>").join("");
   $("start").hidden=true;$("res").hidden=true;$("exam").hidden=false;window.scrollTo(0,0);
   clearInterval(tm);tick();tm=setInterval(tick,1000);
@@ -199,28 +226,28 @@ function tick(){
   if(ex.t--<=0)submit();
 }
 function submit(){
-  clearInterval(tm);let pts=0,p1=0,res=[];
+  clearInterval(tm);let pts=0,pp=[0,0,0],res=[];
   const rows=ex.qs.map((p,i)=>{let got,ok;
     if(p.o){const c=document.querySelector("input[name=q"+i+"]:checked");got=c?p.o[c.value]:"(chưa chọn)";ok=got===p.a}
     else{const raw=$("f"+i).value.replace(/[.,\s]/g,"");got=raw||"(chưa điền)";ok=raw!==""&&Number(raw)===p.n}
-    if(ok){pts++;if(i<7)p1++}res.push(ok);
+    if(ok){pts++;pp[i<N1?0:i<N1+N2?1:2]++}res.push(ok);
     return "<div class='rv "+(ok?"y":"n")+"' id='r"+i+"'><b>Câu "+(i+1)+". "+(ok?"✅ Đúng (+1 điểm)":"❌ Chưa đúng (0 điểm)")+"</b><div>"+p.q+"</div>"+(ok?"":"<div>Con trả lời: "+got+"</div><div>Đáp án đúng: <b>"+(p.o?p.a:fmt(p.n)+(p.u||""))+"</b></div>")+"<div class='sol'><b>💡 Lời giải</b><br>"+p.e+"</div></div>"}).join("");
   const best=Number(ls.get("toan-best")||0);if(pts>best)ls.set("toan-best",pts);
   const msg=pts===10?"Tuyệt vời, điểm tối đa! 🏆":pts>=8?"Giỏi lắm! 🌟":pts>=5?"Khá lắm, ôn lại các câu sai nhé 💪":"Cố lên, mình làm lại đề mới nhé 🌈";
   const cells=res.map((ok,i)=>"<a class='cell "+(ok?"y":"n")+"' href='#r"+i+"' aria-label='Câu "+(i+1)+(ok?" đúng":" sai")+"'>"+(i+1)+"<span>"+(ok?"✓":"✗")+"</span></a>").join("");
   $("exam").hidden=true;$("res").hidden=false;
-  $("res").innerHTML="<div class='box'><div class='big'>"+pts+"/10</div><p style='text-align:center;font-weight:700;margin:6px 0'>"+msg+"</p><p style='text-align:center;margin:0'>Phần I: <b>"+p1+"/7</b> · Phần II: <b>"+(pts-p1)+"/3</b></p><div class='cells'>"+cells+"</div><p style='text-align:center;font-size:.85rem;margin:0'>Bấm vào số câu để xem lời giải</p><button class='btn' id='again'>Làm đề mới</button></div><p class='part'>Xem lại bài làm và lời giải</p>"+rows;
+  $("res").innerHTML="<div class='box'><div class='big'>"+pts+"/10</div><p style='text-align:center;font-weight:700;margin:6px 0'>"+msg+"</p><p style='text-align:center;margin:0'>Phần I: <b>"+pp[0]+"/"+N1+"</b> · Phần II: <b>"+pp[1]+"/"+N2+"</b> · Phần III: <b>"+pp[2]+"/"+N3+"</b></p><div class='cells'>"+cells+"</div><p style='text-align:center;font-size:.85rem;margin:0'>Bấm vào số câu để xem lời giải</p><button class='btn' id='again'>Làm đề mới</button></div><p class='part'>Xem lại bài làm và lời giải</p>"+rows;
   $("again").onclick=()=>{showBest();$("res").hidden=true;begin()};
   window.scrollTo(0,0);
 }
 let kind="Tất cả",right=0,total=0,stars=0,locked=false,lastK="";
 function chips(){
   const box=$("tchips");box.innerHTML="";
-  ["Tất cả",...Object.keys(G)].forEach(k=>{const b=document.createElement("button");b.textContent=k;if(k===kind)b.className="on";b.onclick=()=>{kind=k;chips();ask()};box.append(b)});
+  ["Tất cả",...Object.keys(P)].forEach(k=>{const b=document.createElement("button");b.textContent=k;if(k===kind)b.className="on";b.onclick=()=>{kind=k;chips();ask()};box.append(b)});
 }
 function ask(){
-  const keys=Object.keys(G),k=kind==="Tất cả"?shuf(keys.filter(x=>x!==lastK))[0]:kind,p=G[k]();lastK=k;
-  locked=false;$("q").textContent=p.q;$("fb").textContent="";$("next").hidden=true;$("opts").innerHTML="";
+  const keys=Object.keys(P),k=kind==="Tất cả"?shuf(keys.filter(x=>x!==lastK))[0]:kind,p=P[k]();lastK=k;
+  locked=false;$("q").innerHTML=p.q;$("fb").textContent="";$("next").hidden=true;$("opts").innerHTML="";
   shuf([p.a,...p.d]).forEach(t=>{const b=document.createElement("button");b.textContent=t;
     b.onclick=()=>{
       if(locked)return;locked=true;total++;
