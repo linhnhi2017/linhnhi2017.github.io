@@ -60,6 +60,38 @@ h1{font:800 1.6rem/1.05 "Baloo 2",Nunito,sans-serif;margin:0}
 .cells{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0 8px}
 .cell{display:flex;flex-direction:column;align-items:center;border:3px solid var(--ink);border-radius:12px;padding:2px 0;font:800 1rem "Baloo 2",Nunito,sans-serif;text-decoration:none;color:#fff;line-height:1.2}
 .cell span{font-size:.9rem}.cell.y{background:var(--ok)}.cell.n{background:var(--bad)}
+.kh{display:none;text-align:center;font-size:.9rem;opacity:.7;margin:6px 0 0}
+@media(min-width:900px){
+body{font-size:1.1rem}
+.top,main,.tabs{max-width:1000px}
+.logo{width:68px;height:68px;font-size:2.4rem}
+h1{font-size:2.2rem}.sub{font-size:1.05rem}
+.back{font-size:1.1rem;padding:6px 16px}.back:hover{filter:brightness(1.06)}
+.tabs{justify-content:flex-start}
+.tabs button{flex:0 0 260px;font-size:1.2rem;padding:8px 16px}
+.tabs button:hover,.chips button:hover{filter:brightness(1.06);transform:translateY(-2px)}
+#start{max-width:660px;margin:24px auto}
+.box h2{font-size:1.7rem}
+.btn:hover{transform:translateY(-2px)}
+#paper{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}
+.part{grid-column:1/-1;font-size:1.4rem}
+.qq{padding:16px 18px;font-size:1.1rem}
+.ops{grid-template-columns:1fr 1fr}
+.op:hover{background:color-mix(in srgb,var(--c) 22%,var(--card))}
+.op:has(input:checked):hover{background:var(--c)}
+#res{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;align-items:start}
+#res>.box,#res>.part{grid-column:1/-1}
+#res>.box{max-width:720px;width:100%;justify-self:center}
+.cells{grid-template-columns:repeat(10,1fr)}
+.cell:hover{filter:brightness(1.1);transform:translateY(-2px)}
+.sol{font-size:1rem}
+#lt{max-width:780px;margin:0 auto}
+#q{font-size:2rem;min-height:6em}
+.opts{gap:18px}
+.opts button{font-size:1.5rem;padding:18px 8px}
+.opts button:not(.ok):not(.no):hover{background:color-mix(in srgb,var(--c) 22%,var(--card));transform:translateY(-2px)}
+.kh{display:block}
+}
 </style>
 </head>
 <body>
@@ -90,6 +122,7 @@ h1{font:800 1.6rem/1.05 "Baloo 2",Nunito,sans-serif;margin:0}
   <div class="opts" id="opts"></div>
   <p id="fb" aria-live="polite"></p>
   <button class="btn" id="next" hidden>Câu tiếp theo</button>
+  <p class="kh">⌨️ Bấm phím 1–4 để chọn đáp án, Enter để sang câu tiếp theo.</p>
 </section>
 </main>
 <script>
@@ -136,15 +169,23 @@ const F={
   return{q:"Đặt tính rồi tính: "+a+" × "+b+" = ?",n:a*b,e:S("Đặt tính rồi nhân với từng chữ số của "+b+":",a+" × "+u+" = "+fmt(a*u)+" (tích riêng thứ nhất)",a+" × "+t+" = "+fmt(a*t)+" (tích riêng thứ hai)","Cộng hai tích riêng: "+fmt(a*u)+" + "+fmt(a*t)+" = "+fmt(a*b),"<b>Đáp số:</b> "+fmt(a*b))}},
 "tuổi":()=>{const c=R(5,12),D=R(20,30),T=2*c+D;return{q:"Tuổi mẹ và tuổi con cộng lại được "+T+" tuổi. Mẹ hơn con "+D+" tuổi. Hỏi mẹ bao nhiêu tuổi?",n:c+D,u:" tuổi",e:S("<b>Bài giải</b>","Tuổi con là: ("+T+" − "+D+") : 2 = "+c+" (tuổi)","Tuổi mẹ là: "+c+" + "+D+" = "+(c+D)+" (tuổi)","<b>Đáp số:</b> "+(c+D)+" tuổi")}},
 "vườn":()=>{const d=R(12,60),r=R(5,d-1);return{q:"Một mảnh vườn hình chữ nhật dài "+d+" m, rộng "+r+" m. Diện tích mảnh vườn là bao nhiêu mét vuông?",n:d*r,u:" m²",e:S("<b>Bài giải</b>","Diện tích mảnh vườn là:",d+" × "+r+" = "+d*r+" (m²)","<b>Đáp số:</b> "+d*r+" m²")}},
+"trừ":()=>{const a=R(20000,89999),b=R(1000,9999);return{q:"Đặt tính rồi tính: "+fmt(a+b)+" − "+fmt(b)+" = ?",n:a,e:S("Đặt tính rồi trừ từ phải sang trái, mượn 1 khi chữ số bị trừ nhỏ hơn số trừ:",fmt(a+b)+" − "+fmt(b)+" = "+fmt(a),"Thử lại: "+fmt(a)+" + "+fmt(b)+" = "+fmt(a+b),"<b>Đáp số:</b> "+fmt(a))}},
+"chia":()=>{const b=R(2,9),x=R(1000,9999);return{q:"Đặt tính rồi tính: "+fmt(b*x)+" : "+b+" = ?",n:x,e:S("Đặt tính rồi chia lần lượt từ trái sang phải cho "+b+":",fmt(b*x)+" : "+b+" = "+fmt(x),"Thử lại: "+fmt(x)+" × "+b+" = "+fmt(b*x),"<b>Đáp số:</b> "+fmt(x))}},
+"mua":()=>{const g=R(3,9)*1000,k=R(5,12);return{q:"Một quyển vở giá "+fmt(g)+" đồng. Hỏi mua "+k+" quyển vở như thế phải trả bao nhiêu tiền?",n:g*k,u:" đồng",e:S("<b>Bài giải</b>","Số tiền phải trả là:",fmt(g)+" × "+k+" = "+fmt(g*k)+" (đồng)","<b>Đáp số:</b> "+fmt(g*k)+" đồng")}},
+"sách":()=>{const k=R(4,9),x=R(12,60);return{q:"Cô giáo chia đều "+k*x+" quyển sách vào "+k+" thùng. Hỏi mỗi thùng có bao nhiêu quyển sách?",n:x,u:" quyển",e:S("<b>Bài giải</b>","Mỗi thùng có số quyển sách là:",k*x+" : "+k+" = "+x+" (quyển)","<b>Đáp số:</b> "+x+" quyển")}},
 "cây":()=>{const m=R(20,60),a=m-R(1,8),b=m+R(1,8),c=3*m-a-b;return{q:"Ba lớp 4A, 4B, 4C trồng được lần lượt "+a+", "+b+" và "+c+" cây. Trung bình mỗi lớp trồng được bao nhiêu cây?",n:m,u:" cây",e:S("<b>Bài giải</b>","Tổng số cây ba lớp trồng được là:",a+" + "+b+" + "+c+" = "+3*m+" (cây)","Trung bình mỗi lớp trồng được là:",3*m+" : 3 = "+m+" (cây)","<b>Đáp số:</b> "+m+" cây")}}
 };
 const $=id=>document.getElementById(id);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let ex=null,tm=null;
+const pick=(all,n,last)=>[...shuf(all.filter(k=>!last.includes(k))),...shuf(all.filter(k=>last.includes(k)))].slice(0,n);
 function showBest(){const b=ls.get("toan-best");$("best").textContent=b?"Điểm cao nhất của con: "+b+"/10 ⭐":""}
 function begin(){
-  const g=shuf(Object.keys(G)).slice(0,7).map(k=>{const p=G[k]();p.o=shuf([p.a,...p.d]);return p});
-  const f=shuf(Object.keys(F)).slice(0,3).map(k=>F[k]());
+  let L={g:[],f:[]};try{L=JSON.parse(ls.get("toan-last"))||L}catch(e){}
+  const gk=pick(Object.keys(G),7,L.g),fk=pick(Object.keys(F),3,L.f);
+  ls.set("toan-last",JSON.stringify({g:gk,f:fk}));
+  const g=gk.map(k=>{const p=G[k]();p.o=shuf([p.a,...p.d]);return p});
+  const f=fk.map(k=>F[k]());
   ex={qs:[...g,...f],t:40*60};
   $("paper").innerHTML=ex.qs.map((p,i)=>(i===0?"<p class='part'>Phần I. Trắc nghiệm</p>":i===7?"<p class='part'>Phần II. Điền đáp số</p>":"")+
     "<div class='qq'><b>Câu "+(i+1)+".</b> "+p.q+(p.o?"<div class='ops'>"+p.o.map((t,j)=>"<label class='op'><input type='radio' name='q"+i+"' value='"+j+"'>"+t+"</label>").join("")+"</div>":"<input class='fi' id='f"+i+"' inputmode='numeric' placeholder='Đáp số' aria-label='Đáp số câu "+(i+1)+"'>")+"</div>").join("");
@@ -172,13 +213,13 @@ function submit(){
   $("again").onclick=()=>{showBest();$("res").hidden=true;begin()};
   window.scrollTo(0,0);
 }
-let kind="Tất cả",right=0,total=0,stars=0,locked=false;
+let kind="Tất cả",right=0,total=0,stars=0,locked=false,lastK="";
 function chips(){
   const box=$("tchips");box.innerHTML="";
   ["Tất cả",...Object.keys(G)].forEach(k=>{const b=document.createElement("button");b.textContent=k;if(k===kind)b.className="on";b.onclick=()=>{kind=k;chips();ask()};box.append(b)});
 }
 function ask(){
-  const keys=Object.keys(G),k=kind==="Tất cả"?keys[R(0,keys.length-1)]:kind,p=G[k]();
+  const keys=Object.keys(G),k=kind==="Tất cả"?shuf(keys.filter(x=>x!==lastK))[0]:kind,p=G[k]();lastK=k;
   locked=false;$("q").textContent=p.q;$("fb").textContent="";$("next").hidden=true;$("opts").innerHTML="";
   shuf([p.a,...p.d]).forEach(t=>{const b=document.createElement("button");b.textContent=t;
     b.onclick=()=>{
@@ -194,6 +235,12 @@ document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
   if(b.dataset.p==="lt"&&!$("q").textContent){chips();ask()}
 });
 $("go").onclick=begin;$("sub").onclick=()=>{if(confirm("Con muốn nộp bài chưa?"))submit()};$("next").onclick=ask;
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT"||e.ctrlKey||e.metaKey||e.altKey||$("lt").hidden)return;
+  const n=+e.key,o=$("opts").children[n-1];
+  if(n>=1&&n<=4&&o)o.click();
+  else if(e.key==="Enter"&&!$("next").hidden){e.preventDefault();$("next").click()}
+});
 showBest();
 </script>
 </body>
