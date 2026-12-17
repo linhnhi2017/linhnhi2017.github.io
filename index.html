@@ -12,7 +12,7 @@
 :root{--ink:#1b2a5a;--paper:#fffdf6;--line:#d3e8f8;--card:#fff;--c:#3aa9ff;--sun:#ffc233;--ok:#2fb67e;--bad:#e8557a;--on:#10204d;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--ink:#eef3ff;--paper:#14213d;--line:#1f3157;--card:#1f2f55;color-scheme:dark}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100vh;color:var(--ink);font:500 1rem/1.5 Nunito,system-ui,sans-serif;background-color:var(--paper);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:26px 26px;padding-bottom:48px}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 1rem/1.5 Nunito,system-ui,sans-serif;background-color:var(--paper);padding-bottom:48px}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:4px solid var(--bad);outline-offset:2px}
@@ -94,7 +94,13 @@ h1{font-size:2.2rem}.sub{font-size:1.05rem}
 }
 .fig{display:block;margin:10px auto;max-width:260px;width:100%;height:auto;color:var(--ink)}
 #q{flex-direction:column;gap:6px}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/26px 26px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/26px 26px,linear-gradient(color-mix(in srgb,var(--paper) 66%,transparent),color-mix(in srgb,var(--paper) 66%,transparent)),url(nen.jpg) 50% 28%/cover no-repeat,var(--paper)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(color-mix(in srgb,var(--paper) 66%,transparent),color-mix(in srgb,var(--paper) 66%,transparent)),url(nen.jpg) 50% 28%/cover no-repeat,var(--paper)}
+.enc{display:flex;gap:12px;align-items:center;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;margin:10px 0;font-weight:700;animation:pop .5s}
+.enc .em{font-size:2.6rem;line-height:1}.enc small{display:block;font-weight:600;margin-top:4px}
+.enc.hi{background:color-mix(in srgb,var(--ok) 30%,var(--card))}.enc.mid{background:color-mix(in srgb,var(--sun) 40%,var(--card))}.enc.lo{background:color-mix(in srgb,var(--c) 28%,var(--card))}
+@keyframes pop{40%{transform:scale(1.04)}}
+.enc>div{flex:1}
+.enc .ear{flex:none;width:46px;height:46px;border-radius:50%;border:3px solid var(--ink);background:var(--ok);color:#fff;font-size:1.3rem;box-shadow:2px 3px 0 var(--ink);cursor:pointer}
 </style>
 </head>
 <body>
@@ -204,7 +210,19 @@ const H={
 const P={...G,"Góc trong hình":H["Góc trong hình"],"Hai đường thẳng":H["Hai đường thẳng"]};
 const $=id=>document.getElementById(id);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const ENC={
+hi:[["🌟","Giỏi quá! Con là ngôi sao Toán học của lớp mình!"],["🎉","Quá đỉnh! Điểm cao thế này là nhờ con chăm chỉ luyện tập đấy!"],["🥇","Xuất sắc! Con làm bài rất tốt, cô giáo chắc chắn sẽ tự hào về con!"]],
+mid:[["👍","Khá lắm! Con làm được nhiều câu rồi, thêm một chút nữa là đạt điểm cao!"],["💪","Cố gắng tốt! Xem lại các câu sai là lần sau con sẽ tiến bộ ngay."],["🌈","Con đang tiến bộ đó! Mỗi lần luyện thêm là một bước gần hơn đến điểm 10."]],
+lo:[["🌱","Không sao đâu con, sai là cách để học! Xem kỹ lời giải rồi làm đề mới nhé."],["🤗","Đừng nản nhé! Ai cũng có lúc làm chưa tốt, quan trọng là con chịu thử lại."],["🚀","Con đã dũng cảm làm hết bài rồi! Luyện thêm từng chút, điểm sẽ tăng nhanh thôi."]]};
 let ex=null,tm=null;const N1=5,N2=2,N3=3;
+function noi(t){
+  if(!("speechSynthesis" in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);u.lang="vi-VN";u.rate=.95;u.pitch=1.15;
+  const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.toLowerCase().replace("_","-").startsWith("vi"));
+  if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
 const pick=(all,n,last)=>[...shuf(all.filter(k=>!last.includes(k))),...shuf(all.filter(k=>last.includes(k)))].slice(0,n);
 function showBest(){const b=ls.get("toan-best");$("best").textContent=b?"Điểm cao nhất của con: "+b+"/10 ⭐":""}
 function begin(){
@@ -217,6 +235,7 @@ function begin(){
   $("paper").innerHTML=ex.qs.map((p,i)=>(i===0?"<p class='part'>Phần I. Trắc nghiệm</p>":i===N1?"<p class='part'>Phần II. Điền đáp số</p>":i===N1+N2?"<p class='part'>Phần III. Hình học</p>":"")+
     "<div class='qq'><b>Câu "+(i+1)+".</b> "+p.q+(p.o?"<div class='ops'>"+p.o.map((t,j)=>"<label class='op'><input type='radio' name='q"+i+"' value='"+j+"'>"+t+"</label>").join("")+"</div>":"<input class='fi' id='f"+i+"' inputmode='numeric' placeholder='Đáp số' aria-label='Đáp số câu "+(i+1)+"'>")+"</div>").join("");
   $("start").hidden=true;$("res").hidden=true;$("exam").hidden=false;window.scrollTo(0,0);
+  if("speechSynthesis" in window)speechSynthesis.cancel();
   clearInterval(tm);tick();tm=setInterval(tick,1000);
 }
 function tick(){
@@ -233,11 +252,17 @@ function submit(){
     if(ok){pts++;pp[i<N1?0:i<N1+N2?1:2]++}res.push(ok);
     return "<div class='rv "+(ok?"y":"n")+"' id='r"+i+"'><b>Câu "+(i+1)+". "+(ok?"✅ Đúng (+1 điểm)":"❌ Chưa đúng (0 điểm)")+"</b><div>"+p.q+"</div>"+(ok?"":"<div>Con trả lời: "+got+"</div><div>Đáp án đúng: <b>"+(p.o?p.a:fmt(p.n)+(p.u||""))+"</b></div>")+"<div class='sol'><b>💡 Lời giải</b><br>"+p.e+"</div></div>"}).join("");
   const best=Number(ls.get("toan-best")||0);if(pts>best)ls.set("toan-best",pts);
-  const msg=pts===10?"Tuyệt vời, điểm tối đa! 🏆":pts>=8?"Giỏi lắm! 🌟":pts>=5?"Khá lắm, ôn lại các câu sai nhé 💪":"Cố lên, mình làm lại đề mới nhé 🌈";
+  const lv=pts>=8?"hi":pts>=5?"mid":"lo",en=ENC[lv][R(0,2)],nn=[N1,N2,N3],pn=["Phần I (trắc nghiệm)","Phần II (điền đáp số)","Phần III (hình học)"];
+  let wi=0;pp.forEach((x,i)=>{if(x/nn[i]<pp[wi]/nn[wi])wi=i});
+  const tip=pts===10?"Con làm đúng cả 10 câu, thật xuất sắc!":pp[wi]<nn[wi]?"Con nên luyện thêm "+pn[wi]+". Xem lời giải các câu sai rồi bấm Làm đề mới nhé.":"";
+  const enc="<div class='enc "+lv+"'><span class='em'>"+(pts===10?"🏆":en[0])+"</span><div>"+(pts===10?"Điểm tuyệt đối! ":"")+en[1]+(tip?"<small>"+tip+"</small>":"")+"</div>"+("speechSynthesis" in window?"<button class='ear' id='nghe' aria-label='Nghe lại lời khích lệ'>🔊</button>":"")+"</div>";
+  const say="Con được "+pts+" điểm. "+(pts===10?"Điểm tuyệt đối! ":"")+en[1]+" "+tip;
   const cells=res.map((ok,i)=>"<a class='cell "+(ok?"y":"n")+"' href='#r"+i+"' aria-label='Câu "+(i+1)+(ok?" đúng":" sai")+"'>"+(i+1)+"<span>"+(ok?"✓":"✗")+"</span></a>").join("");
   $("exam").hidden=true;$("res").hidden=false;
-  $("res").innerHTML="<div class='box'><div class='big'>"+pts+"/10</div><p style='text-align:center;font-weight:700;margin:6px 0'>"+msg+"</p><p style='text-align:center;margin:0'>Phần I: <b>"+pp[0]+"/"+N1+"</b> · Phần II: <b>"+pp[1]+"/"+N2+"</b> · Phần III: <b>"+pp[2]+"/"+N3+"</b></p><div class='cells'>"+cells+"</div><p style='text-align:center;font-size:.85rem;margin:0'>Bấm vào số câu để xem lời giải</p><button class='btn' id='again'>Làm đề mới</button></div><p class='part'>Xem lại bài làm và lời giải</p>"+rows;
+  $("res").innerHTML="<div class='box'><div class='big'>"+pts+"/10</div>"+enc+"<p style='text-align:center;margin:0'>Phần I: <b>"+pp[0]+"/"+N1+"</b> · Phần II: <b>"+pp[1]+"/"+N2+"</b> · Phần III: <b>"+pp[2]+"/"+N3+"</b></p><div class='cells'>"+cells+"</div><p style='text-align:center;font-size:.85rem;margin:0'>Bấm vào số câu để xem lời giải</p><button class='btn' id='again'>Làm đề mới</button></div><p class='part'>Xem lại bài làm và lời giải</p>"+rows;
   $("again").onclick=()=>{showBest();$("res").hidden=true;begin()};
+  if($("nghe"))$("nghe").onclick=()=>noi(say);
+  noi(say);
   window.scrollTo(0,0);
 }
 let kind="Tất cả",right=0,total=0,stars=0,locked=false,lastK="";
