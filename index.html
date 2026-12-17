@@ -101,6 +101,18 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 @keyframes pop{40%{transform:scale(1.04)}}
 .enc>div{flex:1}
 .enc .ear{flex:none;width:46px;height:46px;border-radius:50%;border:3px solid var(--ink);background:var(--ok);color:#fff;font-size:1.3rem;box-shadow:2px 3px 0 var(--ink);cursor:pointer}
+.hs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.hc{background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:3px 4px 0 var(--ink);padding:8px 10px;text-align:center}
+.hc b{display:block;font:800 1.8rem/1.2 "Baloo 2",Nunito,sans-serif}.hc span{font-size:.9rem;opacity:.85}
+.hchart{display:block;width:100%;max-width:520px;margin:6px auto;color:var(--ink)}
+.hrow{display:flex;gap:12px;align-items:center;background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:8px 12px;margin:10px 0}
+.hn{flex:none;min-width:68px;text-align:center;border:3px solid var(--ink);border-radius:14px;padding:4px 6px;font:800 1.4rem "Baloo 2",Nunito,sans-serif}
+.hn.hi{background:var(--ok);color:#fff}.hn.mid{background:var(--sun);color:var(--on)}.hn.lo{background:var(--bad);color:#fff}
+.hrow small{display:block;opacity:.85;font-size:.85rem}
+.dots{display:flex;gap:4px;margin-top:4px}
+.dot{width:12px;height:12px;border-radius:4px;border:2px solid var(--ink)}.dot.y{background:var(--ok)}.dot.n{background:var(--bad)}
+@media(max-width:899px){.tabs button{font-size:.95rem;padding:6px 4px}}
+@media(min-width:900px){.hs{grid-template-columns:repeat(4,1fr)}#hist{max-width:780px;margin:0 auto}}
 </style>
 </head>
 <body>
@@ -108,7 +120,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
   <div class="brand"><div class="logo" aria-hidden="true">🧮</div><div><h1>Toán lớp 4</h1><p class="sub">Kiểm tra cuối học kì 1</p></div></div>
   <a class="back" href="index.html">🦉 Tiếng Anh</a>
 </header>
-<nav class="tabs" id="tabs"><button data-p="de" class="on">📝 Bài kiểm tra</button><button data-p="lt">✏️ Luyện tập</button></nav>
+<nav class="tabs" id="tabs"><button data-p="de" class="on">📝 Kiểm tra</button><button data-p="lt">✏️ Luyện tập</button><button data-p="hist">📊 Lịch sử</button></nav>
 <main>
 <section id="de">
   <div class="box" id="start">
@@ -124,6 +136,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
   </div>
   <div id="res" hidden></div>
 </section>
+<section id="hist" hidden></section>
 <section id="lt" hidden>
   <div class="chips" id="tchips" role="group" aria-label="Chọn dạng toán"></div>
   <div class="stat"><span id="sc">Đúng 0/0</span><span id="st">⭐ 0</span></div>
@@ -215,13 +228,36 @@ hi:[["🌟","Giỏi quá! Con là ngôi sao Toán học của lớp mình!"],["�
 mid:[["👍","Khá lắm! Con làm được nhiều câu rồi, thêm một chút nữa là đạt điểm cao!"],["💪","Cố gắng tốt! Xem lại các câu sai là lần sau con sẽ tiến bộ ngay."],["🌈","Con đang tiến bộ đó! Mỗi lần luyện thêm là một bước gần hơn đến điểm 10."]],
 lo:[["🌱","Không sao đâu con, sai là cách để học! Xem kỹ lời giải rồi làm đề mới nhé."],["🤗","Đừng nản nhé! Ai cũng có lúc làm chưa tốt, quan trọng là con chịu thử lại."],["🚀","Con đã dũng cảm làm hết bài rồi! Luyện thêm từng chút, điểm sẽ tăng nhanh thôi."]]};
 let ex=null,tm=null;const N1=5,N2=2,N3=3;
+let ac=null;
+function tich(){
+  try{
+    ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==="suspended")ac.resume();
+    const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+    o.type="square";o.frequency.setValueAtTime(1800,t);o.frequency.exponentialRampToValueAtTime(900,t+.03);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.05);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.06);
+    if(navigator.vibrate)navigator.vibrate(12);
+  }catch(e){}
+}
+let viVoice=null;
+function loadVoices(){viVoice=speechSynthesis.getVoices().find(x=>/^vi([-_]|$)/i.test(x.lang||""))||null}
+if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 function noi(t){
   if(!("speechSynthesis" in window))return;
+  loadVoices();
+  const st=$("vs");if(st)st.textContent="";
+  if(!viVoice&&speechSynthesis.getVoices().length&&st){st.textContent="Máy chưa có giọng đọc tiếng Việt. Hãy cài trong Cài đặt, mục Chuyển văn bản thành giọng nói.";return}
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(t);u.lang="vi-VN";u.rate=.95;u.pitch=1.15;
-  const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.toLowerCase().replace("_","-").startsWith("vi"));
-  if(v)u.voice=v;
-  speechSynthesis.speak(u);
+  setTimeout(()=>{
+    speechSynthesis.resume();
+    (t.match(/[^.!?]+[.!?]*/g)||[t]).map(x=>x.trim()).filter(Boolean).forEach(c=>{
+      const u=new SpeechSynthesisUtterance(c);u.lang="vi-VN";u.rate=.95;
+      if(viVoice)u.voice=viVoice;
+      u.onerror=e=>{if(st&&e.error&&e.error!=="canceled"&&e.error!=="interrupted")st.textContent="Chưa đọc được ("+e.error+"). Bấm nút 🔊 để thử lại."};
+      speechSynthesis.speak(u);
+    });
+  },150);
 }
 const pick=(all,n,last)=>[...shuf(all.filter(k=>!last.includes(k))),...shuf(all.filter(k=>last.includes(k)))].slice(0,n);
 function showBest(){const b=ls.get("toan-best");$("best").textContent=b?"Điểm cao nhất của con: "+b+"/10 ⭐":""}
@@ -235,7 +271,7 @@ function begin(){
   $("paper").innerHTML=ex.qs.map((p,i)=>(i===0?"<p class='part'>Phần I. Trắc nghiệm</p>":i===N1?"<p class='part'>Phần II. Điền đáp số</p>":i===N1+N2?"<p class='part'>Phần III. Hình học</p>":"")+
     "<div class='qq'><b>Câu "+(i+1)+".</b> "+p.q+(p.o?"<div class='ops'>"+p.o.map((t,j)=>"<label class='op'><input type='radio' name='q"+i+"' value='"+j+"'>"+t+"</label>").join("")+"</div>":"<input class='fi' id='f"+i+"' inputmode='numeric' placeholder='Đáp số' aria-label='Đáp số câu "+(i+1)+"'>")+"</div>").join("");
   $("start").hidden=true;$("res").hidden=true;$("exam").hidden=false;window.scrollTo(0,0);
-  if("speechSynthesis" in window)speechSynthesis.cancel();
+  if("speechSynthesis" in window){speechSynthesis.cancel();const w=new SpeechSynthesisUtterance(" ");w.volume=0;speechSynthesis.speak(w)}
   clearInterval(tm);tick();tm=setInterval(tick,1000);
 }
 function tick(){
@@ -245,12 +281,14 @@ function tick(){
   if(ex.t--<=0)submit();
 }
 function submit(){
+  if(!ex||ex.done)return;ex.done=true;
   clearInterval(tm);let pts=0,pp=[0,0,0],res=[];
   const rows=ex.qs.map((p,i)=>{let got,ok;
     if(p.o){const c=document.querySelector("input[name=q"+i+"]:checked");got=c?p.o[c.value]:"(chưa chọn)";ok=got===p.a}
     else{const raw=$("f"+i).value.replace(/[.,\s]/g,"");got=raw||"(chưa điền)";ok=raw!==""&&Number(raw)===p.n}
     if(ok){pts++;pp[i<N1?0:i<N1+N2?1:2]++}res.push(ok);
     return "<div class='rv "+(ok?"y":"n")+"' id='r"+i+"'><b>Câu "+(i+1)+". "+(ok?"✅ Đúng (+1 điểm)":"❌ Chưa đúng (0 điểm)")+"</b><div>"+p.q+"</div>"+(ok?"":"<div>Con trả lời: "+got+"</div><div>Đáp án đúng: <b>"+(p.o?p.a:fmt(p.n)+(p.u||""))+"</b></div>")+"<div class='sol'><b>💡 Lời giải</b><br>"+p.e+"</div></div>"}).join("");
+  try{const hh=JSON.parse(ls.get("toan-hist")||"[]");hh.push({t:Date.now(),s:pts,p:pp,r:res.map(x=>x?1:0),d:Math.min(2400,Math.max(0,2400-ex.t))});ls.set("toan-hist",JSON.stringify(hh.slice(-100)))}catch(e){}
   const best=Number(ls.get("toan-best")||0);if(pts>best)ls.set("toan-best",pts);
   const lv=pts>=8?"hi":pts>=5?"mid":"lo",en=ENC[lv][R(0,2)],nn=[N1,N2,N3],pn=["Phần I (trắc nghiệm)","Phần II (điền đáp số)","Phần III (hình học)"];
   let wi=0;pp.forEach((x,i)=>{if(x/nn[i]<pp[wi]/nn[wi])wi=i});
@@ -259,7 +297,7 @@ function submit(){
   const say="Con được "+pts+" điểm. "+(pts===10?"Điểm tuyệt đối! ":"")+en[1]+" "+tip;
   const cells=res.map((ok,i)=>"<a class='cell "+(ok?"y":"n")+"' href='#r"+i+"' aria-label='Câu "+(i+1)+(ok?" đúng":" sai")+"'>"+(i+1)+"<span>"+(ok?"✓":"✗")+"</span></a>").join("");
   $("exam").hidden=true;$("res").hidden=false;
-  $("res").innerHTML="<div class='box'><div class='big'>"+pts+"/10</div>"+enc+"<p style='text-align:center;margin:0'>Phần I: <b>"+pp[0]+"/"+N1+"</b> · Phần II: <b>"+pp[1]+"/"+N2+"</b> · Phần III: <b>"+pp[2]+"/"+N3+"</b></p><div class='cells'>"+cells+"</div><p style='text-align:center;font-size:.85rem;margin:0'>Bấm vào số câu để xem lời giải</p><button class='btn' id='again'>Làm đề mới</button></div><p class='part'>Xem lại bài làm và lời giải</p>"+rows;
+  $("res").innerHTML="<div class='box'><div class='big'>"+pts+"/10</div>"+enc+"<p id='vs' style='text-align:center;font-size:.85rem;margin:0'></p><p style='text-align:center;margin:0'>Phần I: <b>"+pp[0]+"/"+N1+"</b> · Phần II: <b>"+pp[1]+"/"+N2+"</b> · Phần III: <b>"+pp[2]+"/"+N3+"</b></p><div class='cells'>"+cells+"</div><p style='text-align:center;font-size:.85rem;margin:0'>Bấm vào số câu để xem lời giải</p><button class='btn' id='again'>Làm đề mới</button></div><p class='part'>Xem lại bài làm và lời giải</p>"+rows;
   $("again").onclick=()=>{showBest();$("res").hidden=true;begin()};
   if($("nghe"))$("nghe").onclick=()=>noi(say);
   noi(say);
@@ -275,15 +313,32 @@ function ask(){
   locked=false;$("q").innerHTML=p.q;$("fb").textContent="";$("next").hidden=true;$("opts").innerHTML="";
   shuf([p.a,...p.d]).forEach(t=>{const b=document.createElement("button");b.textContent=t;
     b.onclick=()=>{
-      if(locked)return;locked=true;total++;
+      if(locked)return;tich();locked=true;total++;
       if(t===p.a){right++;stars++;b.className="ok";$("fb").innerHTML="🎉 Giỏi quá!<br>"+p.e}
       else{b.className="no";[...$("opts").children].forEach(x=>{if(x.textContent===p.a)x.className="ok"});$("fb").innerHTML="Chưa đúng rồi.<br>"+p.e}
       $("sc").textContent="Đúng "+right+"/"+total;$("st").textContent="⭐ "+stars;$("next").hidden=false;
     };$("opts").append(b)});
 }
+function showHist(){
+  let h=[];try{h=JSON.parse(ls.get("toan-hist")||"[]")}catch(e){}
+  const el=$("hist");
+  if(!h.length){el.innerHTML="<div class='box'><h2>Chưa có bài nào</h2><p>Con hãy làm một bài kiểm tra, điểm số sẽ được lưu ở đây.</p></div>";return}
+  const sc=h.map(x=>x.s),avg=(sc.reduce((a,c)=>a+c,0)/sc.length).toFixed(1).replace(".",","),best=Math.max(...sc),lastS=sc[sc.length-1];
+  const lv=n=>n>=8?"hi":n>=5?"mid":"lo",col=n=>n>=8?"var(--ok)":n>=5?"var(--sun)":"var(--bad)";
+  const L=h.slice(-10),off=h.length-L.length;
+  const bars=L.map((x,i)=>{const hh=x.s*10,X=14+i*28;return "<rect x='"+X+"' y='"+(120-hh)+"' width='22' height='"+Math.max(hh,2)+"' rx='4' fill='"+col(x.s)+"' stroke='currentColor' stroke-width='2'/><text x='"+(X+11)+"' y='"+(114-hh)+"' text-anchor='middle' font-size='12' font-weight='800' fill='currentColor'>"+x.s+"</text><text x='"+(X+11)+"' y='136' text-anchor='middle' font-size='10' fill='currentColor' opacity='.7'>"+(off+i+1)+"</text>"}).join("");
+  let tr="";
+  if(h.length>1){const d=lastS-sc[sc.length-2];tr=d>0?"📈 Bài gần nhất cao hơn bài trước "+d+" điểm, con tiến bộ rồi!":d<0?"💪 Bài gần nhất thấp hơn bài trước "+(-d)+" điểm, lần sau cố gắng nhé!":"👍 Bài gần nhất bằng điểm bài trước, con giữ vững nhé!"}
+  const rows=h.slice().reverse().map((x,i)=>{
+    const d=new Date(x.t).toLocaleString("vi-VN",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+    const m=Math.floor((x.d||0)/60),sec=(x.d||0)%60;
+    return "<div class='hrow'><div class='hn "+lv(x.s)+"'>"+x.s+"/10</div><div><b>Bài "+(h.length-i)+"</b> · "+d+"<small>Phần I: "+x.p[0]+"/"+N1+" · Phần II: "+x.p[1]+"/"+N2+" · Phần III: "+x.p[2]+"/"+N3+" · Thời gian: "+m+" phút "+sec+" giây</small><div class='dots'>"+x.r.map(v=>"<i class='dot "+(v?"y":"n")+"'></i>").join("")+"</div></div></div>"}).join("");
+  el.innerHTML="<div class='hs'><div class='hc'><b>"+h.length+"</b><span>Bài đã làm</span></div><div class='hc'><b>"+avg+"</b><span>Điểm trung bình</span></div><div class='hc'><b>"+best+"</b><span>Điểm cao nhất</span></div><div class='hc'><b>"+lastS+"</b><span>Bài gần nhất</span></div></div>"+(tr?"<p style='text-align:center;font-weight:700'>"+tr+"</p>":"")+"<div class='box'><h2>Điểm "+L.length+" bài gần nhất</h2><svg class='hchart' viewBox='0 0 300 145' role='img' aria-label='Biểu đồ điểm' font-family='Nunito,sans-serif'>"+bars+"<path d='M8 121H292' stroke='currentColor' stroke-width='2'/></svg></div><p class='part'>Các bài đã làm</p>"+rows+"<button class='btn' id='xoa'>🗑️ Xóa lịch sử</button>";
+  $("xoa").onclick=()=>{if(confirm("Xóa toàn bộ lịch sử làm bài của con?")){ls.set("toan-hist","[]");try{localStorage.removeItem("toan-best")}catch(e){}showBest();showHist()}};
+}
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
   document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
-  $("de").hidden=b.dataset.p!=="de";$("lt").hidden=b.dataset.p!=="lt";
+  $("de").hidden=b.dataset.p!=="de";$("lt").hidden=b.dataset.p!=="lt";$("hist").hidden=b.dataset.p!=="hist";if(b.dataset.p==="hist")showHist();
   if(b.dataset.p==="lt"&&!$("q").textContent){chips();ask()}
 });
 $("go").onclick=begin;$("sub").onclick=()=>{if(confirm("Con muốn nộp bài chưa?"))submit()};$("next").onclick=ask;
@@ -293,6 +348,7 @@ document.addEventListener("keydown",e=>{
   if(n>=1&&n<=4&&o)o.click();
   else if(e.key==="Enter"&&!$("next").hidden){e.preventDefault();$("next").click()}
 });
+$("paper").addEventListener("change",e=>{if(e.target.type==="radio")tich()});
 showBest();
 </script>
 </body>
